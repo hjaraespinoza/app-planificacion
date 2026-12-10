@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="es" data-type="software" data-radius="sharp" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planificador de OA: planificaciones de clase para docentes de Chile</title>
+<meta name="description" content="Elige los Objetivos de Aprendizaje de tu nivel y descarga en Word cada clase con indicadores, actividades, evaluación y adecuaciones, de 5° básico a 4° medio.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Planificador de OA: planificaciones de clase para docentes de Chile">
+<meta property="og:description" content="Marca los OA, define el tiempo y la evaluación, y descarga la planificación en Word.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<!-- <link rel="canonical" href="https://[dominio del cliente]/"> : pendiente hasta tener dominio propio -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<!-- Paleta y letra: los colores y la letra propios del cliente (el Word que genera la app y el video
+     planificador-oa.mp4: blanco, negro y Playfair Display), en lugar de la paleta repartida (teal-on-paper)
+     y de la letra de títulos repartida (Schibsted Grotesk), que queda como letra de texto. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Schibsted+Grotesk:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f2f2f2; --p-ink: #141414; --p-muted: #5e5e5e;
+  --p-accent: #141414; --p-accent-ink: #ffffff; --p-action: #141414; --p-action-ink: #ffffff;
+  --p-inv-bg: #141414; --p-inv-surface: #232323; --p-inv-ink: #ffffff; --p-inv-muted: #a9a9a9;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #141414; --p-inv-action: #ffffff; --p-inv-action-ink: #141414;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-text: "Schibsted Grotesk", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.02em;
+  --display-tracking-xl: -0.03em;
+  --ly-scale: 0.92;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/word-highlight/moment.js">
+<!-- CSS de página: solo lo que va dentro de las imágenes (la hoja de Word, la ventana de la app y los paneles) -->
+<style>
+  /* La hoja de Word, tal como la genera la app: Playfair, título con punto final, barra negra, tablas con filetes */
+  .sheet { --sheet-ink: #000; background: #fff; color: var(--sheet-ink); font-family: var(--font-display); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 18px 40px -18px rgb(0 0 0 / .35); padding: 40px 40px 0; text-align: left; }
+  .sheet__title { margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.03em; font-weight: 400; }
+  .sheet__sub { margin: 8px 0 0; font-size: 13px; line-height: 1.3; }
+  .sheet__bar { margin: 20px 0 10px; padding: 6px 10px; background: #000; color: #fff; font-size: 14px; line-height: 1.3; }
+  .sheet__bar i { font-style: italic; }
+  .sheet table { width: 100%; border-collapse: collapse; font-size: 11.5px; line-height: 1.38; border-top: 2px solid #000; border-bottom: 2px solid #000; }
+  .sheet th, .sheet td { padding: 6px 8px; vertical-align: top; text-align: left; border-top: 1px solid #c9c9c9; font-weight: 400; }
+  .sheet thead th { font-style: italic; border-top: 0; border-bottom: 1px solid #000; }
+  .sheet .kv th { width: 30%; background: #f2f2f2; font-weight: 600; }
+  .sheet ul { margin: 0; padding-left: 14px; list-style: disc; }
+  .sheet td p { margin: 0 0 4px; }
+  .sheet .ad td { background: #f2f2f2; border-left: 2px solid #000; }
+
+  /* Hero: la hoja sobre el vidrio acanalado, cortada por el borde inferior */
+  .hero__media.hero-doc { background: var(--surface); }
+  .hero-doc .sheet { position: absolute; left: 48px; right: 48px; top: 48px; z-index: 1; }
+  .hero-doc .ly-float { z-index: 2; }
+  @media (max-width: 1023px) { .hero-doc .sheet { left: 24px; right: 24px; top: 24px; padding: 28px 24px 0; } .hero-doc .sheet__title { font-size: 24px; } }
+
+  /* La ventana de la app: OA a la izquierda, vista previa a la derecha */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app > .app__pane--open::after { background: linear-gradient(transparent, var(--u-fill-2)); }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  .ui { --fx-bg: #ffffff; --fx-surface: #f2f2f2; --fx-ink: #141414; --fx-muted: #5e5e5e; --fx-accent: #141414; --fx-accent-ink: #ffffff; --ui-radius: 8px; font-family: var(--font-text); color: var(--u-ink); }
+  .pl-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--u-line); font-size: 13px; }
+  .pl-head b { font-weight: 600; }
+  .pl-head span { color: var(--u-muted); white-space: nowrap; }
+  .pl-search { margin: 12px 16px; height: 34px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--u-line-2); color: var(--u-soft); font-size: 13px; }
+  .pl-unit { margin: 4px 16px 8px; display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+  .pl-unit small { display: block; font-size: 11px; letter-spacing: .02em; color: var(--u-muted); }
+  .pl-unit strong { display: block; font-size: 13px; line-height: 1.35; font-weight: 600; }
+  .pl-unit em { flex: none; font-style: normal; font-size: 12px; padding: 4px 8px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--u-line-2); }
+  .pl-oa { display: grid; grid-template-columns: 18px 44px minmax(0, 1fr); gap: 10px; align-items: start; margin: 0 16px 8px; padding: 10px 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--u-line); font-size: 12.5px; line-height: 1.4; }
+  .pl-oa.is-on { box-shadow: inset 0 0 0 1px var(--u-line-2); background: var(--u-fill); }
+  .pl-box { width: 16px; height: 16px; margin-top: 1px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--u-line-2); display: grid; place-items: center; }
+  .is-on .pl-box { background: var(--u-ink); box-shadow: none; }
+  .is-on .pl-box::after { content: ""; width: 8px; height: 4px; border: solid #fff; border-width: 0 0 1.6px 1.6px; transform: translateY(-1px) rotate(-45deg); }
+  .pl-code { font-weight: 600; white-space: nowrap; }
+  .pl-txt { color: var(--u-text-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .pv-bar { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-bottom: 1px solid var(--u-line); font-size: 13px; background: var(--u-bg); }
+  .pv-bar b { font-weight: 600; margin-right: auto; white-space: nowrap; }
+  .pv-btn { height: 30px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 6px; font-size: 12px; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--u-line-2); }
+  .pv-btn--dark { background: var(--u-ink); color: #fff; box-shadow: none; }
+  .pv-canvas { background: var(--u-fill-2); padding: 24px 32px 0; height: 100%; }
+  @media (max-width: 1279px) { .pv-btn--copy { display: none; } }
+  @media (max-width: 639px) { .pv-canvas { padding: 16px 16px 0; } .pv-canvas .sheet { padding: 24px 20px 0; } .pv-bar .pv-btn--dark { display: none; } }
+
+  /* Paneles de las tarjetas: piezas pequeñas de la app sobre el gris de la hoja */
+  #clases .panel { --p-h: 300px; background: var(--surface); }
+  #clases .stage { --fade-h: 72px; }
+  #clases .stage > .mini { left: max(24px, 50% - 200px); right: max(24px, 50% - 200px); top: 40px; bottom: -48px; overflow: hidden; background: #fff; border-radius: 8px; box-shadow: var(--u-shadow); padding: 16px; font-size: 13px; line-height: 1.4; }
+  .mini__t { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; margin-bottom: 12px; }
+  .mini__t--sub { margin: 16px 0 4px; }
+  .seg--80 { grid-template-columns: 10fr 60fr 10fr; }
+  .mini__t span { font-weight: 400; color: var(--u-muted); }
+  .seg { display: grid; grid-template-columns: 15fr 60fr 15fr; height: 32px; border-radius: 6px; overflow: hidden; margin-bottom: 6px; font-size: 12px; }
+  .seg > span { display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .seg > span:nth-child(1), .seg > span:nth-child(3) { background: var(--u-fill-3); }
+  .seg > span:nth-child(2) { background: var(--u-ink); color: #fff; }
+  .seg--45 { grid-template-columns: 5fr 35fr 5fr; }
+  .seg-l { display: flex; justify-content: space-between; color: var(--u-muted); font-size: 12px; margin: 10px 0 6px; }
+  .lst { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .lst li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--u-line); }
+  .lst li span:first-child { color: var(--u-muted); white-space: nowrap; }
+  .lst li span:last-child { text-align: right; }
+  .mini__btn { margin-top: 12px; display: inline-flex; height: 30px; align-items: center; padding: 0 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--u-line-2); font-size: 12px; }
+  .bl { display: grid; grid-template-columns: minmax(0, 1fr) 44px 52px; gap: 6px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--u-line); }
+  .bl small { display: block; color: var(--u-muted); font-size: 12px; }
+  .bl__bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--u-fill-3); overflow: hidden; }
+  .bl__bar i { display: block; height: 100%; background: var(--u-ink); }
+  .bl b { font-weight: 600; text-align: right; }
+  .bl span { text-align: right; color: var(--u-muted); }
+  .chk { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--u-line); }
+  .chk .pl-box { flex: none; }
+  .chk.is-on .pl-box { background: var(--u-ink); box-shadow: none; }
+  .chk small { margin-left: auto; color: var(--u-muted); font-size: 12px; text-align: right; }
+  .note { margin-top: 10px; padding: 10px 12px; background: var(--u-fill); border-left: 2px solid var(--u-ink); font-size: 12px; color: var(--u-text-2); }
+  @media (max-width: 639px) { .hero-doc .ly-float { display: none; } }
+  @media (max-width: 639px) { #clases .panel { --p-h: 188px; } #clases .stage > .mini { top: 24px; left: 16px; right: 16px; } }
+
+  /* El documento horizontal en el marco de la sección del Word */
+  #documento .frame { background: var(--surface); }
+  #documento .stage > .land { left: 48px; top: 48px; width: 880px; }
+  .land.sheet { padding: 32px 32px 0; }
+  .land .sheet__title { font-size: 26px; }
+  .land table { font-size: 11px; }
+  .sheet td:first-child { white-space: nowrap; }
+  #documento .frame > .or-chip { position: absolute; z-index: 2; right: 24px; bottom: 24px; display: inline-flex; gap: 4px; padding: 4px; background: #fff; border-radius: 8px; box-shadow: var(--u-shadow); font-family: var(--font-text); font-size: 13px; }
+  .or-chip span { padding: 6px 12px; border-radius: 6px; }
+  .or-chip span.is-on { background: var(--ink); color: #fff; }
+  @media (max-width: 639px) { #documento .stage > .land { left: 16px; top: 16px; } }
+
+  /* El video del cliente */
+  #video .frame { --ratio: 56.25%; background: #000; }
+  #video .frame > video { object-fit: contain; }
+  .vsteps { list-style: none; margin: 0 0 var(--s-6); padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); font-size: 16px; line-height: 1.45; }
+  .vsteps li { display: flex; gap: var(--s-3); align-items: baseline; padding-top: var(--s-3); border-top: 1px solid var(--ink); }
+  .vsteps span { font-family: var(--font-display); font-size: 20px; flex: none; }
+  .section-head + .vsteps { margin-top: calc(-1 * var(--s-5)); }
+  @media (max-width: 1023px) { .vsteps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* La lista de asignaturas */
+  .subj { margin: 0; padding: 0; list-style: none; }
+  .subj li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid color-mix(in oklab, var(--ink) 14%, transparent); }
+  .subj li:first-child { border-top: 1px solid var(--ink); }
+  .subj b { font-weight: 500; font-size: 18px; }
+  .subj span { color: var(--muted); font-size: 16px; white-space: nowrap; text-align: right; }
+  .subj p { grid-column: 1 / -1; margin: 0; font-size: 16px; color: var(--ink); }
+  @media (max-width: 639px) { .subj li { padding: 10px 0; } .subj b { font-size: 16px; } .subj span { font-size: 14px; } .subj p { font-size: 14px; } }
+
+  .news__row { display: flex; gap: var(--s-3); }
+  .news__row input { flex: 1 1 auto; min-width: 0; }
+  .news__row .btn { flex: none; }
+  @media (max-width: 1023px) { footer.closing .grid > .start-5 { grid-column: 1 / -1; } }
+  .nav__logo { white-space: nowrap; }
+  /* El nombre al cierre, a mano por ancho */
+  footer.closing .close__word { font-size: clamp(44px, 8.4vw, 124px); white-space: nowrap; }
+  @media (min-width: 640px) and (max-width: 1023px) { footer.closing .close__word { font-size: 7.4vw; } #documento .frame--split { --ratio: 66%; } }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero split, nav nav-centre, close close-word, footer footer-dark, rhythm space, buttons arrow, mark arc,
+           palette teal-on-paper reemplazada por los colores propios del cliente (blanco, negro), letra Schibsted Grotesk
+           (texto) con Playfair Display del cliente (títulos), efecto fluted-glass en el marco del hero
+     moments: word-highlight en #entrega (su propia sección) -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Saltar al contenido</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Planificador de OA</a>
+    <nav class="nav__links" aria-label="Principal">
+      <div class="nav__item">
+        <a class="nav__link" href="#planificador">Planificador <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Cómo funciona</p>
+              <a href="#planificador">Elegir los OA<span>Marca los objetivos de la unidad</span></a>
+              <a href="#clases">Armar las clases<span>Tiempo, evaluación y adecuaciones</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Lo que recibes</p>
+              <a href="#documento">El documento Word<span>Hoja carta, vertical u horizontal</span></a>
+              <a href="#video">Ver el video<span>De la asignatura al Word</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#documento">Word</a></div>
+      <div class="nav__item"><a class="nav__link" href="#asignaturas">Asignaturas</a></div>
+      <div class="nav__item"><a class="nav__link" href="#preguntas">Preguntas</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="https://hjaraespinoza.github.io/app-planificacion/">Probar el planificador</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menú">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Bases Curriculares de 5° básico a 4° medio</p>
+        <h1 id="hero-h">Planificador de OA para docentes de Chile</h1>
+        <p class="hero__lead">Marcas los Objetivos de Aprendizaje de tu nivel y descargas un Word con cada clase: indicadores, actividades, evaluación y adecuaciones. 36 niveles en 9 asignaturas.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="https://hjaraespinoza.github.io/app-planificacion/">Probar el planificador<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#video">Ver el video</a>
+        </div>
+      </div>
+      <div class="hero__media hero-doc span-6 start-7" data-fx="fluted-glass" data-fx-seed="27" role="img" aria-label="Planificación semanal en Word de Historia, 2° medio: la ficha de la clase 1 con objetivo, indicadores y actividad">
+        <div class="sheet" aria-hidden="true">
+          <p class="sheet__title">Planificación semanal 2027.</p>
+          <p class="sheet__sub">Historia, Geografía y Ciencias Sociales · 2° Medio</p>
+          <p class="sheet__bar">Clase 1 <i>(90 min) · OA 1, OA 2 · Semana 1</i></p>
+          <table class="kv">
+            <tr><th>Objetivo de la clase</th><td>Analizar las vanguardias artísticas como ruptura de los cánones estéticos tradicionales, en relación con la crisis del Estado liberal, mediante el análisis comparado de obras.</td></tr>
+            <tr><th>Indicadores</th><td><ul><li>Describen características de las vanguardias a partir de obras.</li><li>Explican cómo rompieron con los cánones tradicionales.</li><li>Explican causas y consecuencias de la crisis de 1929.</li></ul></td></tr>
+            <tr><th>Habilidad</th><td>j) Pensar críticamente: preguntar, inferir, identificar sesgos y analizar multicausalidad.</td></tr>
+            <tr><th>Actividad</th><td><p><b>Inicio (15 min):</b> pregunta problematizadora: «¿Por qué el arte de comienzos del siglo XX rompió con las formas tradicionales?».</p><p><b>Desarrollo (60 min):</b> galería de vanguardias en grupos, con ficha guía y plenario.</p><p><b>Cierre (15 min):</b> síntesis colectiva en la pizarra.</p></td></tr>
+            <tr><th>Evaluación</th><td>Ticket de salida.</td></tr>
+            <tr><th>Adecuación</th><td>DUA para todo el curso: presentar la información en texto, imagen y video, y entregar un glosario con vanguardias, cultura de masas, entreguerras y modernidad.</td></tr>
+            <tr><th>Actitud</th><td>OAA A: respetar y defender la igualdad de derechos esenciales de todas las personas.</td></tr>
+            <tr><th>Recursos</th><td>Organizador gráfico, proyector y presentación.</td></tr>
+          </table>
+        </div>
+        <div class="ly-float" aria-hidden="true">
+          <div class="ly-float__row"><span class="ly-live">Word (.docx)</span><span>4 clases</span></div>
+          <div class="ly-float__title">Unidad 1 de 2° medio, lista</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="planificador" aria-labelledby="planificador-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="planificador-h" class="span-5">Los OA y el documento en una pantalla</h2>
+        <div class="span-6 start-7 stack-4">
+          <p class="muted">Marcas los objetivos de la unidad, eliges cuántas clases haces a la semana y cuánto dura cada una, y la vista previa se arma al lado, tal como saldrá en Word.</p>
+          <p><a class="link" href="#asignaturas">Ver las 9 asignaturas</a></p>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="El planificador con los OA de la unidad 1 de 2° medio de Historia marcados a la izquierda y la vista previa de la planificación semanal a la derecha">
+        <div class="app__pane app__pane--list" aria-hidden="true">
+          <div class="pl-head"><b>Objetivos de Aprendizaje</b><span>7 seleccionados</span></div>
+          <div class="pl-search">Buscar por palabra clave</div>
+          <div class="pl-unit"><div><small>Unidad 1</small><strong>Crisis, totalitarismo y guerra en la primera mitad del siglo XX</strong></div><em>Quitar todo</em></div>
+          <div class="pl-oa is-on"><span class="pl-box"></span><span class="pl-code">OA 1</span><span class="pl-txt">Relacionar las transformaciones culturales del período de entreguerras con la ruptura de los cánones culturales y estéticos tradicionales.</span></div>
+          <div class="pl-oa is-on"><span class="pl-box"></span><span class="pl-code">OA 2</span><span class="pl-txt">Analizar la crisis del Estado liberal decimonónico a comienzos del siglo XX y el surgimiento de nuevos modelos políticos y económicos tras la crisis de 1929.</span></div>
+          <div class="pl-oa is-on"><span class="pl-box"></span><span class="pl-code">OA 3</span><span class="pl-txt">Analizar la Segunda Guerra Mundial considerando sus causas, la expansión territorial y la rivalidad ideológica de las potencias.</span></div>
+          <div class="pl-oa is-on"><span class="pl-box"></span><span class="pl-code">OA 4</span><span class="pl-txt">Analizar las consecuencias de la Segunda Guerra Mundial, como la conformación de un orden mundial bipolar.</span></div>
+          <div class="pl-oa is-on"><span class="pl-box"></span><span class="pl-code">OA 5</span><span class="pl-txt">Analizar la crisis del sistema parlamentario chileno y la reconstrucción del orden institucional a partir de la Constitución de 1925.</span></div>
+          <div class="pl-oa is-on"><span class="pl-box"></span><span class="pl-code">OA 6</span><span class="pl-txt">Analizar las transformaciones económicas, políticas y sociales de Chile tras la Gran Depresión.</span></div>
+          <div class="pl-oa is-on"><span class="pl-box"></span><span class="pl-code">OA 7</span><span class="pl-txt">Evaluar el impacto de la irrupción de nuevos actores sociales en la democratización de la sociedad chilena.</span></div>
+          <div class="pl-oa"><span class="pl-box"></span><span class="pl-code">OA 8</span><span class="pl-txt">Analizar la Guerra Fría como un conflicto ideológico entre los bloques capitalista y socialista.</span></div>
+          <div class="pl-oa"><span class="pl-box"></span><span class="pl-code">OA 9</span><span class="pl-txt">Reconocer las transformaciones de la sociedad occidental durante la Guerra Fría.</span></div>
+        </div>
+        <div class="app__pane app__pane--open" aria-hidden="true">
+          <div class="pv-bar"><b>Vista previa del documento</b><span class="pv-btn pv-btn--copy">Copiar para pegar en Word o Docs</span><span class="pv-btn pv-btn--dark">Descargar Word (.docx)</span></div>
+          <div class="pv-canvas">
+            <div class="sheet">
+              <p class="sheet__title">Planificación semanal 2027.</p>
+              <p class="sheet__sub">Historia, Geografía y Ciencias Sociales · 2° Medio</p>
+              <p class="sheet__bar">Semana 1 <i>· 2 clases de 90 min</i></p>
+              <table>
+                <thead><tr><th>Clase</th><th>OA y objetivo</th><th>Inicio</th><th>Desarrollo</th><th>Cierre</th><th>Evaluación</th></tr></thead>
+                <tr><td>1<br>90 min</td><td>OA 1, OA 2. Analizar las vanguardias artísticas como ruptura de los cánones estéticos.</td><td>Pregunta problematizadora e hipótesis en parejas.</td><td>Galería de vanguardias en grupos, con ficha guía y plenario.</td><td>Síntesis colectiva.</td><td>Ticket de salida</td></tr>
+                <tr class="ad"><td colspan="6">Adecuación DUA: información en varios formatos y glosario con vanguardias, cultura de masas, entreguerras y modernidad.</td></tr>
+                <tr><td>2<br>90 min</td><td>OA 3, OA 4. Explicar las causas de la Segunda Guerra Mundial mediante mapas históricos.</td><td>Rutina «Veo, pienso, me pregunto».</td><td>Elaboración e interpretación de mapas del conflicto.</td><td>Puesta en común.</td><td>Pregunta bisagra</td></tr>
+                <tr class="ad"><td colspan="6">Adecuación TEA: anticipar la secuencia de la clase con una agenda visual.</td></tr>
+                <tr><td>3<br>90 min</td><td>OA 5. Analizar la crisis del sistema parlamentario y la Constitución de 1925.</td><td>Lectura de una fuente breve.</td><td>Comparación de los dos órdenes institucionales.</td><td>Ideas clave.</td><td>Semáforo de aprendizaje</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="clases" aria-labelledby="clases-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="clases-h">Cada clase sale completa. <span class="muted">Con tiempo, evaluación y apoyos.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Reparte los minutos de cada clase</h3>
+            <p>Inicio, desarrollo y cierre se calculan según la duración, que puede ser distinta para cada clase de la semana.</p>
+            <div class="panel"><div class="stage stage--fade-b">
+              <div class="mini ui" role="img" aria-label="Clase de 90 minutos repartida en 15, 60 y 15, y clase de 45 minutos en 5, 35 y 5">
+                <div class="mini__t">Duración de cada clase <span>3 por semana</span></div>
+                <div class="seg-l"><span>Clase 1 de la semana</span><span>90 min</span></div>
+                <div class="seg"><span>15</span><span>Desarrollo 60 min</span><span>15</span></div>
+                <div class="seg-l"><span>Clase 2 de la semana</span><span>45 min</span></div>
+                <div class="seg seg--45"><span>5</span><span>Desarrollo 35 min</span><span>5</span></div>
+                <div class="seg-l"><span>Clase 3 de la semana</span><span>80 min</span></div>
+                <div class="seg seg--80"><span>10</span><span>Desarrollo 60 min</span><span>10</span></div>
+                <div class="seg-l"><span>Total semanal</span><span>215 min</span></div>
+              </div>
+            </div></div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Sortea la evaluación formativa</h3>
+            <p>Eliges una estrategia o dejas que asigne una distinta a cada clase, entre 10 del catálogo.</p>
+            <div class="panel"><div class="stage stage--fade-b">
+              <div class="mini ui" role="img" aria-label="Evaluación formativa aleatoria: ticket de salida, pregunta bisagra, semáforo de aprendizaje y muro de conceptos">
+                <div class="mini__t">Evaluación formativa <span>Aleatorio</span></div>
+                <ul class="lst">
+                  <li><span>Clase 1</span><span>Ticket de salida</span></li>
+                  <li><span>Clase 2</span><span>Pregunta bisagra</span></li>
+                  <li><span>Clase 3</span><span>Semáforo de aprendizaje</span></li>
+                  <li><span>Clase 4</span><span>Muro de conceptos</span></li>
+                  <li><span>Clase 5</span><span>Rutina 3-2-1</span></li>
+                  <li><span>Clase 6</span><span>Coevaluación entre pares</span></li>
+                  <li><span>Clase 7</span><span>Autoevaluación con escala</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Arma la tabla de especificaciones</h3>
+          <p>Defines el puntaje y el porcentaje de habilidades básicas, intermedias y superiores; la prueba reparte los puntos.</p>
+          <div class="panel"><div class="stage stage--fade-b">
+            <div class="mini ui" role="img" aria-label="Prueba escrita de 60 puntos: básicas 30 % y 18 puntos, intermedias 45 % y 27 puntos, superiores 25 % y 15 puntos">
+              <div class="mini__t">Prueba escrita <span>60 puntos</span></div>
+              <div class="bl"><div>Básicas<small>Recordar y comprender</small></div><span>30 %</span><b>18 pts</b><div class="bl__bar"><i style="width:30%"></i></div></div>
+              <div class="bl"><div>Intermedias<small>Aplicar y analizar</small></div><span>45 %</span><b>27 pts</b><div class="bl__bar"><i style="width:45%"></i></div></div>
+              <div class="bl"><div>Superiores<small>Evaluar y crear</small></div><span>25 %</span><b>15 pts</b><div class="bl__bar"><i style="width:25%"></i></div></div>
+              <div class="mini__t mini__t--sub">Tipo de ítem <span>Puntaje por pregunta</span></div>
+              <ul class="lst">
+                <li><span>Selección múltiple</span><span>1 pt</span></li>
+                <li><span>Análisis de estímulo</span><span>2 pts</span></li>
+                <li><span>Desarrollo</span><span>4 pts</span></li>
+              </ul>
+            </div>
+          </div></div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Propone adecuaciones para tu curso</h3>
+          <p>DUA, TEA, TDAH, DEA y cuatro más, con una sugerencia escrita en cada clase.</p>
+          <div class="panel"><div class="stage stage--fade-b">
+            <div class="mini ui" role="img" aria-label="Adecuaciones marcadas: DUA, TEA y DEA, con la sugerencia DUA de la clase 1">
+              <div class="mini__t">Adecuaciones <span>3 marcadas</span></div>
+              <div class="chk is-on"><span class="pl-box"></span>DUA para todo el curso<small>Todo el curso</small></div>
+              <div class="chk is-on"><span class="pl-box"></span>Condición del espectro autista (TEA)<small>Anticipación</small></div>
+              <div class="chk"><span class="pl-box"></span>TDAH<small>Autorregulación</small></div>
+              <div class="chk is-on"><span class="pl-box"></span>Dificultades específicas (DEA)<small>Lectura</small></div>
+              <div class="chk"><span class="pl-box"></span>Discapacidad intelectual / FIL<small>Complejidad</small></div>
+              <div class="note">Clase 1: presentar la información en texto, imagen y video, con un glosario de conceptos clave.</div>
+            </div>
+          </div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" id="entrega" data-moment="word-highlight" aria-label="Lo que entregas">
+    <div class="wrap">
+      <p class="t-label">Lo que entregas</p>
+      <p class="mo-wh__text">Los OA, los indicadores, la habilidad, el inicio, el desarrollo y el cierre, la evaluación, la adecuación y la actitud de cada clase quedan en un solo documento, <strong>listo para entregar a UTP</strong>.</p>
+    </div>
+  </section>
+
+  <section class="section" id="documento" aria-labelledby="documento-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-6">
+          <h2 id="documento-h">Un documento Word en blanco y negro</h2>
+          <p class="t-lead">Título grande, una barra negra por sección y tablas con filetes, en Playfair Display. Eliges hoja vertical u horizontal y la tabla en filas o en columnas.</p>
+          <ul class="facts">
+            <li>Se abre en Word y en Google Docs</li>
+            <li>Copia directa para pegar sin descargar</li>
+            <li>Semanal, mensual, por unidad o clase a clase</li>
+          </ul>
+          <p><a class="link" href="#video">Ver el video</a></p>
+        </div>
+        <div class="frame frame--split span-6 start-7" role="img" aria-label="Planificación mensual en hoja horizontal, con una fila por clase y columnas de inicio, desarrollo y cierre">
+          <div class="stage stage--fade-br"><div class="sheet land" aria-hidden="true">
+            <p class="sheet__title">Planificación mensual 2027.</p>
+            <p class="sheet__sub">Matemática · 8° Básico</p>
+            <p class="sheet__bar">Unidad 2 <i>· Álgebra y funciones</i></p>
+            <table>
+              <thead><tr><th>Clase</th><th>OA y objetivo</th><th>Indicadores</th><th>Inicio</th><th>Desarrollo</th><th>Cierre</th><th>Evaluación y recursos</th></tr></thead>
+              <tr><td>1</td><td>OA 6. Mostrar que comprenden la operatoria de expresiones algebraicas.</td><td>Reducen términos semejantes.</td><td>Problema de áreas de rectángulos.</td><td>Modelan con fichas algebraicas y comparan resultados.</td><td>Síntesis en la pizarra.</td><td>Rutina 3-2-1</td></tr>
+              <tr class="ad"><td colspan="7">Adecuación DEA: enunciados breves y ejemplo resuelto al inicio.</td></tr>
+              <tr><td>2</td><td>OA 7. Mostrar que comprenden la noción de función.</td><td>Reconocen la variable dependiente.</td><td>Tabla de valores de una situación cotidiana.</td><td>Representan funciones en tablas y gráficos.</td><td>Puesta en común.</td><td>Pizarras individuales</td></tr>
+              <tr><td>3</td><td>OA 7. Modelar situaciones con funciones lineales.</td><td>Escriben la regla de una función.</td><td>Pregunta inicial.</td><td>Resuelven problemas en parejas.</td><td>Ticket de salida.</td><td>Ticket de salida</td></tr>
+            </table>
+          </div></div>
+          <div class="or-chip" aria-hidden="true"><span>Vertical</span><span class="is-on">Horizontal</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="asignaturas" aria-labelledby="asignaturas-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="asignaturas-h">36 niveles en 9 asignaturas</h2>
+          <p class="muted">De 5° básico a 4° medio, con los OA, habilidades y actitudes de las Bases Curriculares de cada nivel.</p>
+        </div>
+        <ul class="subj span-6 start-7">
+          <li><b>Historia, Geografía y Ciencias Sociales</b><span>5° básico a 2° medio</span></li>
+          <li><b>Matemática</b><span>5° básico a 4° medio</span></li>
+          <li><b>Lengua y Literatura</b><span>8° básico, 2°, 3° y 4° medio</span></li>
+          <li><b>Ciencias Naturales</b><span>5° a 8° básico</span></li>
+          <li><b>Biología</b><span>1° y 2° medio</span></li>
+          <li><b>Química</b><span>1° y 2° medio</span></li>
+          <li><b>Educación Física y Salud</b><span>5° básico a 2° medio</span></li>
+          <li><b>Educación Ciudadana</b><span>3° y 4° medio</span></li>
+          <li><b>Ciencias para la Ciudadanía</b><span>3° y 4° medio</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="video" aria-labelledby="video-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="video-h">El planificador en 52 segundos</h2>
+      </div>
+      <ol class="vsteps">
+        <li><span>1</span>Eliges la asignatura y el nivel</li>
+        <li><span>2</span>Marcas los Objetivos de Aprendizaje</li>
+        <li><span>3</span>Eliges la evaluación diagnóstica, formativa y sumativa</li>
+        <li><span>4</span>Revisas la vista previa y descargas el Word</li>
+      </ol>
+      <!-- CLIENT FILE video: ../video/planificador-oa.mp4 (1920x1080, 52 s). Al publicar la landing en otra carpeta,
+           ajustar la ruta o copiar el archivo a assets/client/. -->
+      <figure class="frame frame--photo fit-screen">
+        <video class="frame__img" controls playsinline preload="metadata" aria-label="Video del Planificador de OA: de marcar los objetivos al Word descargado">
+          <source src="../video/planificador-oa.mp4#t=2" type="video/mp4">
+        </video>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="preguntas" aria-labelledby="preguntas-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="preguntas-h">Preguntas</h2>
+          <p class="muted">Sobre tus datos, los formatos y el precio.</p>
+          <p><a class="link" href="mailto:hola@planificador.example">Escribir una consulta</a></p>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>¿Hay que instalar algo?</h3><p>No. Funciona en el navegador del computador o la tablet y no pide crear una cuenta.</p></div>
+          <div class="faq__item"><h3>¿Dónde quedan mis datos?</h3><p>En tu propio navegador. La selección y las opciones se guardan ahí y no se envían a ningún servidor.</p></div>
+          <div class="faq__item"><h3>¿Los textos de los OA son los oficiales?</h3><p>Están adaptados de las Bases Curriculares. Para un documento oficial, compáralos con la redacción de curriculumnacional.cl.</p></div>
+          <div class="faq__item"><h3>¿Cuánto cuesta?</h3><p>Hoy se usa gratis. Los planes para docentes y colegios aún no tienen precio; deja tu correo al final de la página y te avisamos.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Planifica menos tiempo. Enseña más.</h2><p class="t-lead">Gratis y en el navegador, sin cuenta ni instalación.</p></div>
+        <a class="btn btn--primary" href="https://hjaraespinoza.github.io/app-planificacion/">Probar el planificador<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Planificador de OA.</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Planificador de OA</a>
+          <p class="footer__lede">Planificaciones de clase según las Bases Curriculares de Chile.</p>
+        </div>
+        <div class="span-4 start-5 stack-4">
+          <form class="form news" action="mailto:hola@planificador.example" method="post" enctype="text/plain" data-endpoint="" novalidate>
+            <div class="field"><label for="f-email">Correo para el aviso de precios</label>
+              <div class="news__row"><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err"><button class="btn btn--secondary" type="submit">Suscribirme</button></div>
+              <p class="field__error" id="f-email-err" hidden>Escribe un correo con @, como nombre@colegio.cl.</p></div>
+            <p class="form__status" role="status" data-form-status></p>
+          </form>
+        </div>
+        <div class="span-2 start-9 footer__col"><h3>Producto</h3><ul><li><a href="#planificador">Planificador</a></li><li><a href="#clases">Clases</a></li><li><a href="#documento">Word</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Contenido</h3><ul><li><a href="#asignaturas">Asignaturas</a></li><li><a href="#video">Video</a></li><li><a href="#preguntas">Preguntas</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Planificador de OA</span>
+        <span>Textos de los OA adaptados de las Bases Curriculares del Mineduc.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Acción principal">
+  <a class="btn btn--primary" href="https://hjaraespinoza.github.io/app-planificacion/">Probar el planificador</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>
