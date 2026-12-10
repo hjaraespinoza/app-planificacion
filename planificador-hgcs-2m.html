@@ -1,7 +1,7 @@
 <title>Planificador de OA</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>/* Aplica el modo guardado antes de pintar la página (sin preferencia guardada sigue al sistema) */try{const t=localStorage.getItem("plan-oa-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
@@ -11,20 +11,21 @@
   --accent:#234E8C; --accent-ink:#FFFFFF; --accent-soft:#E3EBF7;
   --u1:#9A4A1B; --u2:#2C6A5B; --u3:#6A3F8C; --u4:#1F5E9E;
   --ok:#2C6A5B; --warn:#A8441E;
-  --paper:#FFFFFF; --paper-ink:#1B2430; --paper-line:#C9D2DD; --paper-head:#E9EEF5;
+  --paper:#FFFFFF; --paper-ink:#111111; --paper-line:#BFBFBF; --paper-head:#F2F2F2;
   --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-doc:"Playfair Display",Georgia,"Times New Roman",serif;
   --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F141A; --panel:#171E27; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3643; --soft:#1F2833;
   --accent:#8EB4EC; --accent-ink:#0F141A; --accent-soft:#1E2B3E;
   --u1:#E09A6E; --u2:#7CC3AE; --u3:#BE9BE0; --u4:#86B5E8; --ok:#7CC3AE; --warn:#F0A07A;
-  --paper:#1B232D; --paper-ink:#E5EAF0; --paper-line:#344252; --paper-head:#222D3A; color-scheme:dark}}
+  --paper:#1C1C1C; --paper-ink:#EDEDED; --paper-line:#4A4A4A; --paper-head:#2A2A2A; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F141A; --panel:#171E27; --ink:#E5EAF0; --muted:#9AA6B3; --line:#2B3643; --soft:#1F2833;
   --accent:#8EB4EC; --accent-ink:#0F141A; --accent-soft:#1E2B3E;
   --u1:#E09A6E; --u2:#7CC3AE; --u3:#BE9BE0; --u4:#86B5E8; --ok:#7CC3AE; --warn:#F0A07A;
-  --paper:#1B232D; --paper-ink:#E5EAF0; --paper-line:#344252; --paper-head:#222D3A; color-scheme:dark}
+  --paper:#1C1C1C; --paper-ink:#EDEDED; --paper-line:#4A4A4A; --paper-head:#2A2A2A; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
 .wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -142,19 +143,25 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .msg{font-size:13px;color:var(--muted);min-height:1.2em}
 .msg.ok{color:var(--ok)}.msg.err{color:var(--warn)}
 .paperwrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:20px 12px}
-.doc{background:var(--paper);color:var(--paper-ink);max-width:900px;margin:0 auto;padding:36px 40px;box-shadow:0 1px 3px rgba(0,0,0,.08);font-family:Calibri,Carlito,var(--f-body);font-size:13.5px;line-height:1.45}
+/* Vista previa con el mismo diseño del Word: Playfair Display, negro y blanco, barras negras por sección (en modo oscuro se invierte) */
+.doc{background:var(--paper);color:var(--paper-ink);max-width:900px;margin:0 auto;padding:40px 44px;box-shadow:0 1px 3px rgba(0,0,0,.08);font-family:var(--f-doc);font-size:14px;line-height:1.5}
 .doc.land{max-width:1200px}
 @media (max-width:600px){.doc{padding:22px 16px}}
-.doc h1{font-family:Calibri,Carlito,var(--f-body);font-size:22px;color:var(--accent);margin:0 0 6px}
-.doc h2{font-size:17px;color:var(--accent);margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--paper-line)}
-.doc h3{font-size:15px;margin:18px 0 6px}
+.doc h1{font-family:var(--f-doc);font-weight:400;font-size:42px;line-height:1.08;letter-spacing:-.035em;margin:0 0 4px;text-wrap:balance}
+.doc .dsub{font-size:22px;line-height:1.25;letter-spacing:-.02em;margin:0 0 22px}
+.doc h2{font-weight:400;font-size:22px;line-height:1.2;letter-spacing:-.015em;background:var(--paper-ink);color:var(--paper);margin:28px 0 12px;padding:9px 14px}
+.doc h3{font-weight:400;font-size:17px;line-height:1.3;letter-spacing:-.01em;margin:20px 0 8px;padding-bottom:3px;border-bottom:1px solid var(--paper-ink)}
+@media (max-width:600px){.doc h1{font-size:32px}.doc .dsub{font-size:18px}.doc h2{font-size:19px;padding:8px 12px}}
 .doc p{margin:0 0 6px}
-.doc .small{font-size:12px;color:var(--muted)}
-.doc table{width:100%;border-collapse:collapse;margin:4px 0 12px;table-layout:fixed}
+.doc .small{font-size:11.5px;font-style:italic;opacity:.72;margin-top:12px}
+.doc table{width:100%;border-collapse:collapse;margin:4px 0 14px;table-layout:fixed;border-top:2px solid var(--paper-ink);border-bottom:2px solid var(--paper-ink)}
 .doc td,.doc th{border:1px solid var(--paper-line);padding:6px 8px;vertical-align:top;text-align:left;font-size:12.5px;overflow-wrap:anywhere}
-.doc th{background:var(--paper-head);font-weight:700}
+.doc tr>:first-child{border-left:0}.doc tr>:last-child{border-right:0}
+.doc thead tr:first-child>*{border-top:0}.doc tbody tr:last-child>*{border-bottom:0}
+.doc th{font-weight:400;font-style:italic;border-bottom:1px solid var(--paper-ink)}
 .doc td.k{background:var(--paper-head);font-weight:700;width:24%}
-.doc td.ad{background:var(--soft);border-left:3px solid var(--accent);font-size:12px}
+.doc td.ad{background:var(--paper-head);font-size:12px}
+.doc tr>td.ad:first-child{border-left:3px solid var(--paper-ink)}
 .doc td p{margin:0 0 4px}.doc td p:last-child{margin:0}
 .note{font-size:12px;color:var(--muted);margin-top:10px;max-width:80ch}
 @media (prefers-reduced-motion:no-preference){.oa,.chip,.btn,.subj,.lvl{transition:background-color .15s,border-color .15s,color .15s}.theme-btn .sw,.theme-btn .sw::after{transition:transform .15s,background-color .15s}}
@@ -211,6 +218,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
         </div>
       </div>
       <div class="paperwrap"><div class="doc" id="doc"></div></div>
+      <p class="note">El Word usa la tipografía Playfair Display, gratuita en Google Fonts. Si no está instalada en el computador, Word la cambia por otra letra con serifa (el diseño en blanco y negro se mantiene); Google Docs ya la incluye.</p>
       <p class="note">Los textos de los OA están adaptados de las Bases Curriculares vigentes (1° a 6° básico, Decretos 439/2012 y 433/2012; 7° básico a 2° medio, Decretos 614/2013 y 369/2015; 3° y 4° medio, Decreto 193/2019) y de los Programas de Estudio. La agrupación en unidades, ejes o módulos es una organización sugerida. Antes de entregar la planificación, contrasta la redacción oficial en curriculumnacional.cl. Indicadores, actividades y adecuaciones son propuestas que puedes editar en Word.</p>
     </section>
   </div>
@@ -2958,7 +2966,8 @@ const strip=s=>s.replace(/\*\*/g,"");
 function groupBy(arr,key){const m=new Map();arr.forEach(x=>{if(!m.has(x[key]))m.set(x[key],[]);m.get(x[key]).push(x)});return[...m.entries()]}
 function buildBlocks(){
  const P=buildPlan(),B=[],oas=P.oas,units=uniq(oas.map(n=>unitOf(n).id)),C=P.classes;
- B.push({t:"h1",x:`Planificación ${MODES[S.mode].toLowerCase()} · ${D.area} · ${D.level}`});
+ B.push({t:"h1",x:`Planificación ${MODES[S.mode].toLowerCase()}${String(S.datos.anio||"").trim()?" "+String(S.datos.anio).trim():""}.`});
+ B.push({t:"sub",x:`${D.area} · ${D.level}`});
  B.push({t:"kv",rows:[["Establecimiento",S.datos.esc||"—"],["Docente",S.datos.doc||"—"],["Asignatura / Nivel",`${D.area} · ${D.level}`],["Curso / Año",`${S.datos.curso||D.level} · ${S.datos.anio||""}`],
   [D.unitWord,units.map(u=>`${D.unitWord} ${u}: ${UNITS.find(x=>x.id===u).name}`).join("\n")],["Tiempo",`${C.length} clases (${S.cps} por semana: ${durSummary()}; ${weekMinutes()} min semanales; ${Math.ceil(C.length/S.cps)} semanas aprox.)`],
   ["Evaluación",[S.mom.diag&&"Diagnóstica",S.mom.form&&`Formativa (${formLabel()})`,S.mom.sum&&`Sumativa (${INSTR[S.instr].n}, ${S.pts} puntos)`].filter(Boolean).join(" · ")||"—"]]});
@@ -3080,10 +3089,13 @@ function instrBlocks(B,oas){
 
 /* ============ RENDER HTML ============ */
 function inl(s){return esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}
+/* Títulos de sección (diseño Playfair, barra negra): la primera palabra va normal y el resto en cursiva, como «Objetivo general» */
+const h2split=x=>{const i=String(x).indexOf(" ");return i<0?[String(x),""]:[x.slice(0,i),x.slice(i)]};
 function cellHTML(s){return String(s).split("\n").map(l=>`<p>${inl(l)}</p>`).join("")}
 function blocksHTML(B){return B.map(b=>{
  if(b.t==="h1")return`<h1>${inl(b.x)}</h1>`;
- if(b.t==="h2")return`<h2>${inl(b.x)}</h2>`;
+ if(b.t==="sub")return`<p class="dsub">${inl(b.x)}</p>`;
+ if(b.t==="h2"){const[a,r]=h2split(b.x);return`<h2>${inl(a)}${r?`<em>${inl(r)}</em>`:""}</h2>`}
  if(b.t==="h3")return`<h3>${inl(b.x)}</h3>`;
  if(b.t==="p")return`<p>${inl(b.x)}</p>`;
  if(b.t==="small")return`<p class="small">${inl(b.x)}</p>`;
@@ -3093,35 +3105,55 @@ function blocksHTML(B){return B.map(b=>{
 
 /* ============ DOCX ============ */
 const xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function runs(line,o){return line.split(/(\*\*.+?\*\*)/g).filter(Boolean).map(seg=>{const b=/^\*\*.+\*\*$/.test(seg);const t=b?seg.slice(2,-2):seg;
- return`<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>${(b||o.b)?"<w:b/>":""}${o.color?`<w:color w:val="${o.color}"/>`:""}<w:sz w:val="${o.sz||20}"/><w:szCs w:val="${o.sz||20}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`}).join("")}
-function para(s,o={},ppr=""){return String(s).split("\n").map(l=>`<w:p><w:pPr>${ppr}<w:spacing w:before="${o.before||0}" w:after="${o.after??60}"/></w:pPr>${runs(l,o)}</w:p>`).join("")}
+/* Diseño del Word (tomado de la plantilla «Plan de Acción», negro y blanco): tipografía Playfair Display, título grande con letras juntas,
+   subtítulo, barras negras de ancho completo con texto blanco para cada sección y tablas con filetes negros arriba y abajo */
+const FONT="Playfair Display";
+const rPr=(o,b)=>`<w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:eastAsia="${FONT}" w:cs="${FONT}"/>${b?"<w:b/><w:bCs/>":""}${o.i?"<w:i/><w:iCs/>":""}${o.color?`<w:color w:val="${o.color}"/>`:""}${o.spc?`<w:spacing w:val="${o.spc}"/>`:""}<w:sz w:val="${o.sz||20}"/><w:szCs w:val="${o.sz||20}"/></w:rPr>`;
+const wrun=(t,o,b)=>`<w:r>${rPr(o,b)}<w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+function runs(line,o){return line.split(/(\*\*.+?\*\*)/g).filter(Boolean).map(seg=>{const b=/^\*\*.+\*\*$/.test(seg);return wrun(b?seg.slice(2,-2):seg,o,b||o.b)}).join("")}
+function para(s,o={},ppr=""){return String(s).split("\n").map(l=>`<w:p><w:pPr>${o.style?`<w:pStyle w:val="${o.style}"/>`:""}${ppr}<w:spacing w:before="${o.before||0}" w:after="${o.after??60}"/></w:pPr>${runs(l,o)}</w:p>`).join("")}
+/* Barra negra de sección: el borde (mismo color) da el relleno interior; la sangría de 170 lo alinea con el margen */
+function barXML(x){const[a,r]=h2split(x),o={sz:30,color:"FFFFFF",spc:-6};
+ const bd=["top","left","bottom","right"].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="${k==="top"||k==="bottom"?4:8}" w:color="000000"/>`).join("");
+ return`<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:pBdr>${bd}</w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="000000"/><w:spacing w:before="360" w:after="200"/><w:ind w:left="170" w:right="170"/></w:pPr>${wrun(a,o)}${r?wrun(r,{...o,i:1}):""}</w:p>`}
 /* Ancho útil de la página en dxa (carta, márgenes de 900): vertical 10440, horizontal 14040 */
 const pageW=()=>S.orient==="h"?15840-1800:12240-1800;
 function tbl(rows,widths,headRow,keyCol){
- const W=pageW(),ws=widths.map(f=>Math.round(W*f));const bd=["top","left","bottom","right","insideH","insideV"].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="BFC9D6"/>`).join("");
- let x=`<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${bd}</w:tblBorders><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`;
- const cell=(c,w,shade,bold)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${shade?`<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>`:""}</w:tcPr>${para(c,{sz:18,after:30,b:bold})}</w:tc>`;
- if(headRow)x+=`<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${headRow.map((h,i)=>cell(h,ws[i],"DCE5F0",true)).join("")}</w:tr>`;
- rows.forEach(r=>{if(r.full){x+=`<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="${ws.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:gridSpan w:val="${ws.length}"/><w:shd w:val="clear" w:color="auto" w:fill="F3F6FA"/></w:tcPr>${para(r.full,{sz:18,after:30})}</w:tc></w:tr>`;return}
-  x+=`<w:tr>${r.map((c,i)=>cell(c,ws[i],keyCol&&i===0?"EEF2F7":"",keyCol&&i===0)).join("")}</w:tr>`});
- return x+`</w:tbl>`+para("",{after:60});
+ const W=pageW(),ws=widths.map(f=>Math.round(W*f));
+ const ln=(k,sz,c)=>`<w:${k} w:val="single" w:sz="${sz}" w:space="0" w:color="${c}"/>`;
+ const bd=ln("top",12,"000000")+`<w:left w:val="nil"/>`+ln("bottom",12,"000000")+`<w:right w:val="nil"/>`+ln("insideH",4,"BFBFBF")+ln("insideV",4,"D9D9D9");
+ let x=`<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${bd}</w:tblBorders><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`;
+ const cell=(c,w,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.bb?`<w:tcBorders>${ln("bottom",8,"000000")}</w:tcBorders>`:""}${o.shade?`<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>`:""}</w:tcPr>${para(c,{sz:18,after:30,b:o.b,i:o.i})}</w:tc>`;
+ if(headRow)x+=`<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${headRow.map((h,i)=>cell(h,ws[i],{bb:1,i:1})).join("")}</w:tr>`;
+ rows.forEach(r=>{if(r.full){x+=`<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="${ws.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:gridSpan w:val="${ws.length}"/><w:tcBorders>${ln("left",18,"000000")}</w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/></w:tcPr>${para(r.full,{sz:18,after:30})}</w:tc></w:tr>`;return}
+  x+=`<w:tr>${r.map((c,i)=>cell(c,ws[i],keyCol&&i===0?{shade:"F2F2F2",b:1}:{})).join("")}</w:tr>`});
+ return x+`</w:tbl>`+para("",{after:80});
 }
 function blocksXML(B){return B.map(b=>{
- if(b.t==="h1")return para(b.x,{b:1,sz:30,color:"1D3B66",after:120});
- if(b.t==="h2")return para(b.x,{b:1,sz:25,color:"1D3B66",before:200,after:80},`<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="9FB2CC"/></w:pBdr>`);
- if(b.t==="h3")return para(b.x,{b:1,sz:22,color:"23324A",before:160,after:60},"<w:keepNext/>");
- if(b.t==="p")return para(b.x,{sz:20});
- if(b.t==="small")return para(b.x,{sz:16,color:"5B6875",before:120});
+ if(b.t==="h1")return para(b.x,{style:"Title",sz:64,spc:-20,after:40});
+ if(b.t==="sub")return para(b.x,{sz:36,spc:-8,after:240});
+ if(b.t==="h2")return barXML(b.x);
+ if(b.t==="h3")return para(b.x,{style:"Heading2",sz:26,spc:-4,before:240,after:100},`<w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="2" w:color="000000"/></w:pBdr>`);
+ if(b.t==="p")return para(b.x,{sz:20,after:80});
+ if(b.t==="small")return para(b.x,{sz:15,i:1,color:"595959",before:160});
  if(b.t==="kv")return tbl(b.rows,[.23,.77],null,true);
  if(b.t==="table")return tbl(b.rows,b.w,b.head,false);
  return"";}).join("")}
+/* Estilos del Word: letra base Playfair Display (si no está instalada, Word usa otra con serifa) y Título/Título 1/Título 2 para el panel de navegación */
+function stylesXML(){const hs=(id,name,lvl)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="${lvl}"/></w:pPr></w:style>`;
+ return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${FONT}" w:hAnsi="${FONT}" w:eastAsia="${FONT}" w:cs="${FONT}"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="es-CL" w:eastAsia="es-CL" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>`+
+ `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>`+
+ `<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="10"/><w:qFormat/></w:style>`+hs("Heading1","heading 1",0)+hs("Heading2","heading 2",1)+
+ `<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`}
 async function makeDocx(B){
- const zip=new JSZip();
- zip.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
- zip.file("_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+ const zip=new JSZip(),ct="application/vnd.openxmlformats-officedocument.wordprocessingml",rt="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+ zip.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${ct}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${ct}.styles+xml"/><Override PartName="/word/fontTable.xml" ContentType="${ct}.fontTable+xml"/></Types>`);
+ zip.file("_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rt}/officeDocument" Target="word/document.xml"/></Relationships>`);
+ zip.file("word/_rels/document.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rt}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${rt}/fontTable" Target="fontTable.xml"/></Relationships>`);
+ zip.file("word/styles.xml",stylesXML());
+ zip.file("word/fontTable.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:font w:name="${FONT}"><w:altName w:val="Georgia"/><w:charset w:val="00"/><w:family w:val="roman"/><w:pitch w:val="variable"/></w:font></w:fonts>`);
  zip.file("word/document.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${blocksXML(B)}<w:sectPr>${S.orient==="h"?`<w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>`:`<w:pgSz w:w="12240" w:h="15840"/>`}<w:pgMar w:top="1000" w:right="900" w:bottom="1000" w:left="900" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`);
- return zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+ return zip.generateAsync({type:"blob",mimeType:`${ct}.document`});
 }
 
 /* ============ DOCUMENTO / ACCIONES ============ */
@@ -3159,7 +3191,14 @@ $("#dl").addEventListener("click",async()=>{
  }catch(e){const c=e&&e.code;msg(c==="declined"?"Descarga cancelada.":c==="rate_limited"?"Hay una descarga pendiente; inténtalo en unos segundos.":"No se pudo descargar. Usa «Copiar» y pega en Word.","err")}
 });
 $("#cp").addEventListener("click",async()=>{
- const el=$("#doc");const html=`<div style="font-family:Calibri,Arial,sans-serif">${el.innerHTML.replace(/<table>/g,'<table border="1" cellpadding="5" style="border-collapse:collapse;width:100%">')}</div>`;
+ /* Copia con estilos en línea (Word y Docs no leen las clases): mismo diseño negro y blanco con Playfair Display */
+ const el=$("#doc");const html=`<div style="font-family:'Playfair Display',Georgia,serif;color:#000">${el.innerHTML
+  .replace(/<table>/g,'<table border="1" cellpadding="5" style="border-collapse:collapse;width:100%;border-color:#BFBFBF">')
+  .replace(/<h1>/g,'<h1 style="font-weight:normal;font-size:32pt;letter-spacing:-1pt;margin:0">')
+  .replace(/<p class="dsub">/g,'<p style="font-size:18pt;margin:0 0 12pt">')
+  .replace(/<h2>/g,'<h2 style="font-weight:normal;font-size:15pt;background:#000;color:#fff;padding:5pt 8pt;margin:18pt 0 10pt">')
+  .replace(/<h3>/g,'<h3 style="font-weight:normal;font-size:13pt;border-bottom:1px solid #000;margin:12pt 0 6pt">')
+  .replace(/<th>/g,'<th style="font-weight:normal;font-style:italic;text-align:left">')}</div>`;
  try{if(!window.ClipboardItem)throw 0;await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([el.innerText],{type:"text/plain"})})]);msg("Copiado. Pégalo en Word o Google Docs.","ok")}
  catch(e){const root=document.documentElement,prev=root.getAttribute("data-theme");
   /* La copia por selección lleva los colores en pantalla: se copia en modo claro para que Word no reciba fondos oscuros */

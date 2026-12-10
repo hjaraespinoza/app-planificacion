@@ -8,7 +8,7 @@ App web (un solo HTML, sin build) para planificar OA del currículum chileno. El
 - `README.md`.
 
 ## Publicación
-- Artifact Claude (privado): https://claude.ai/artifact/KaW3QGVViZeF97yrzHEYPp. Actualizar con Artifact publish y `url` de ese enlace (capability `downloads: true` ya declarada). Versión 12 (20-11-2026) incluye 5° a 8° básico y el interruptor de modo oscuro (igual al commit d1c2284). Ojo: desde una sesión nueva, la herramienta exige leer completa la versión publicada antes de reemplazarla (con ~400 KB fueron 8 lecturas por tramos de ~52 KB); con la fuente actual de ~770 KB serán el doble. Conviene publicar desde la misma sesión que hace los cambios.
+- Artifact Claude (privado): https://claude.ai/artifact/KaW3QGVViZeF97yrzHEYPp. Actualizar con Artifact publish y `url` de ese enlace (capability `downloads: true` ya declarada). Versión 13 (20-11-2026) agrega el diseño Playfair negro y blanco del Word (versión 12 = commit d1c2284, con modo oscuro). Si la publicación se rechaza por no haber visto la versión publicada, la respuesta del rechazo trae el diff y cuenta como lectura: si solo muestra cambios propios, basta reenviar el mismo archivo (puede pedir dos reenvíos). Ojo: desde una sesión nueva, la herramienta exige leer completa la versión publicada antes de reemplazarla (con ~400 KB fueron 8 lecturas por tramos de ~52 KB); con la fuente actual de ~770 KB serán el doble. Conviene publicar desde la misma sesión que hace los cambios.
 - GitHub (público): repo `hjaraespinoza/app-planificacion`, rama `main`, Pages en https://hjaraespinoza.github.io/app-planificacion/ (se actualiza solo al hacer push). Commit/push solo cuando el usuario lo pida.
 - Herramientas: Git en `C:\Program Files\Git\cmd\git.exe`, GitHub CLI en `C:\Program Files\GitHub CLI\gh.exe` (sesión iniciada como hjaraespinoza). Autor git configurado solo en este repo con correo noreply.
 
@@ -50,6 +50,10 @@ App web (un solo HTML, sin build) para planificar OA del currículum chileno. El
 
 ## Documento generado
 - Semanal, mensual y por unidad: tablas con una fila por clase y, debajo, una fila de ancho completo con sus adecuaciones (`adRow(c)` devuelve `{full:…}`; `blocksHTML` usa `colspan` y `tbl()` usa `gridSpan` en el Word).
+- Diseño (20-11-2026, tomado de una plantilla Canva «Plan de Acción» negro y blanco): tipografía Playfair Display (`FONT`) en todo el Word. Bloques: `h1` título grande con letras juntas (`spc` negativo) que termina en punto («Planificación semanal 2027.», año desde `S.datos.anio`), `sub` subtítulo área · nivel, `h2` barra negra de ancho completo con texto blanco (`barXML`: sombreado + bordes negros con `w:space` como relleno, sangría 170 para alinearla al margen) donde la primera palabra va normal y el resto en cursiva (`h2split`), `h3` con filete negro inferior. Tablas (`tbl`): filetes negros de 1,5 pt arriba y abajo, sin bordes laterales, líneas internas grises, encabezado en cursiva con línea negra, columna clave de `kv` en negrita con fondo F2F2F2 y fila de adecuaciones con fondo F2F2F2 y borde izquierdo negro.
+- `makeDocx` agrega `styles.xml` (letra base Playfair 10 pt, idioma es-CL, estilos Title/heading 1/heading 2 para el panel de navegación), `fontTable.xml` (familia roman, altName Georgia) y `word/_rels/document.xml.rels`. La fuente no va incrustada: si no está instalada, Word la sustituye por otra con serifa.
+- La vista previa (`.doc`, variable `--f-doc`, Playfair cargada desde Google Fonts) y la copia «Copiar» (estilos en línea) imitan el mismo diseño; en modo oscuro la barra se invierte. Clase CSS del subtítulo: `.dsub` (`.sub` ya existe en la app).
+- Word no se deja automatizar por COM desde la terminal de Claude (CO_E_SERVER_EXEC_FAILURE): la revisión en Word real la hace el usuario.
 
 ## Respaldo
 - Tag y release de GitHub `respaldo-2026-11-18` (commit 5a5036a): 8 asignaturas, 20 niveles, adecuaciones por clase.
@@ -64,3 +68,4 @@ App web (un solo HTML, sin build) para planificar OA del currículum chileno. El
 - Las unidades de varios niveles son agrupación sugerida (verificar con el Programa de Estudio). En Ciencias para la Ciudadanía, 3° y 4° muestran los mismos 4 módulos (las Bases los definen para ambos niveles).
 - Las habilidades de Lengua y Literatura y de Educación Física son categorías de planificación (no tienen letras oficiales).
 - La descarga .docx en GitHub Pages aún no se probó manualmente.
+- El diseño Playfair del Word (20-11-2026) solo se validó como XML y en la vista previa; falta abrirlo en Word real (con y sin la fuente instalada). Idea pendiente: incrustar la fuente en el .docx o permitir elegir Georgia.
